@@ -2,27 +2,23 @@
 
 ## A Projection-Consistent Neural Operator Research Prototype for Local-Stochastic Volatility Calibration
 
-<p align="center">
-  <strong>Alpha Stochastic Research</strong><br>
-  Research · Modelling · Analysis · Impact
-</p>
+**Alpha Stochastic Research**
+Research · Modelling · Analysis · Impact
 
-<p align="center">
-  <a href="https://www.asr-lab.online">ASR website</a> ·
-  <a href="notebooks/01_projection_consistent_lsv_operator.ipynb">Main notebook</a> ·
-  <a href="notebooks/01_projection_consistent_lsv_operator.html">Rendered notebook</a> ·
-  <a href="docs/methodology.md">Methodology</a> ·
-  <a href="docs/limitations.md">Limitations</a>
-</p>
+[ASR website](https://www.asr-lab.online) ·
+[Main notebook](notebooks/01_projection_consistent_lsv_operator.ipynb) ·
+[Rendered notebook](notebooks/01_projection_consistent_lsv_operator.html) ·
+[Methodology](docs/methodology.md) ·
+[Limitations](docs/limitations.md)
 
 ![Python](https://img.shields.io/badge/Python-3.10%2B-blue)
 ![License](https://img.shields.io/badge/License-MIT-green)
 ![Status](https://img.shields.io/badge/status-research%20prototype-orange)
 ![Organization](https://img.shields.io/badge/organization-Alpha%20Stochastic%20Research-black)
 
-**Author:** Alpha Kabinet TOURE  
-**Research organization:** Alpha Stochastic Research  
-**Version:** 0.1.0  
+**Author:** Alpha Kabinet TOURE
+**Research organization:** Alpha Stochastic Research
+**Version:** 0.1.0
 **Date:** 5 August 2026
 
 ---
@@ -33,32 +29,30 @@
 by the paper:
 
 > Xiaozhen Wang, Anaïs Després, Martin Dureau, and Francois Buet-Golfouse,
-> **“Amortizing the Calibration Triple: A Projection-Consistent Neural
-> Operator for Local-Stochastic Volatility,”** arXiv:2608.01217v1, 2026.
+> **"Amortizing the Calibration Triple: A Projection-Consistent Neural
+> Operator for Local-Stochastic Volatility,"** arXiv:2608.01217v1, 2026.
 
 The original paper studies how to replace a repeated local-stochastic
 volatility calibration loop with a conditional neural operator. Given a finite
-option quote book and a stochastic-volatility backbone, the operator jointly
-returns:
+option quote book `Q` and a stochastic-volatility backbone descriptor
+`theta`, the operator jointly returns four fields:
 
-\[
-(Q,\theta)
-\longmapsto
-\left(q, a_D, m, \ell^2\right),
-\]
+```
+(Q, theta)  -->  (q, a_D, m, ell^2)
+```
 
 where:
 
-- \(q=\log I^2\) is log implied variance;
-- \(a_D\) is Dupire local variance;
-- \(m(t,x)=\mathbb{E}[V_t\mid X_t=x]\) is the conditional variance moment;
-- \(\ell\) is the LSV leverage function.
+- `q = log(I^2)` is log implied variance;
+- `a_D` is Dupire local variance;
+- `m(t, x) = E[V_t | X_t = x]` is the conditional variance moment;
+- `ell` is the LSV leverage function.
 
-The fields are coupled through the Markovian-projection identity
+The fields are coupled through the Markovian-projection identity:
 
-\[
-\boxed{\ell^2(t,x)m(t,x)=a_D(t,x)}.
-\]
+```
+ell^2(t, x) * m(t, x) = a_D(t, x)
+```
 
 The central research idea is therefore not merely to predict several surfaces.
 It is to learn a **joint calibration operator whose outputs are checked against
@@ -107,23 +101,16 @@ produces unrealistic smile dynamics. A stochastic-volatility model produces
 richer dynamics, but it does not generally reproduce the observed vanilla
 surface exactly. Local-stochastic volatility combines both components:
 
-\[
-dX_t
-=
--\frac12\ell^2(t,X_t)V_t\,dt
-+
-\ell(t,X_t)\sqrt{V_t}\,dW_t.
-\]
+```
+dX_t = -0.5 * ell^2(t, X_t) * V_t * dt  +  ell(t, X_t) * sqrt(V_t) * dW_t
+```
 
 For the LSV process to share the same one-dimensional marginals as the Dupire
-local-volatility model, Gyöngy's projection requires
+local-volatility model, Gyongy's projection requires:
 
-\[
-\ell^2(t,x)\,
-\mathbb{E}[V_t\mid X_t=x]
-=
-a_D(t,x).
-\]
+```
+ell^2(t, x) * E[V_t | X_t = x] = a_D(t, x)
+```
 
 The difficulty is circular:
 
@@ -145,115 +132,89 @@ and, when necessary, a short conventional correction.
 
 ### 4.1 Forward-normalized Black call
 
-For log-moneyness \(k=\log(K/F_0(T))\), the normalized call price is
+For log-moneyness `k = log(K / F_0(T))`, the normalized call price is:
 
-\[
-c(T,k)
-=
-\frac{C(T,F_0(T)e^k)}{P(0,T)F_0(T)}.
-\]
+```
+c(T, k) = C(T, F_0(T) * e^k) / (P(0, T) * F_0(T))
+```
 
-Under Black's model,
+Under Black's model:
 
-\[
-c(T,k)=N(d_1)-e^kN(d_2),
-\]
+```
+c(T, k) = N(d1) - e^k * N(d2)
+```
 
 with
 
-\[
-d_1=-\frac{k}{I\sqrt{T}}+\frac12I\sqrt{T},
-\qquad
- d_2=d_1-I\sqrt{T}.
-\]
+```
+d1 = -k / (I * sqrt(T)) + 0.5 * I * sqrt(T)
+d2 = d1 - I * sqrt(T)
+```
 
 ### 4.2 Dupire local variance
 
-In log-forward coordinates,
+In log-forward coordinates:
 
-\[
-a_D(T,k)
-=
-\frac{2\,\partial_Tc(T,k)}
-{\partial_{kk}c(T,k)-\partial_kc(T,k)}.
-\]
+```
+a_D(T, k) = 2 * dc/dT  /  (d2c/dk2 - dc/dk)
+```
 
 The denominator is related to the risk-neutral density and must remain
 positive on the trusted domain.
 
 ### 4.3 Log-implied-variance coordinates
 
-Define
+Define:
 
-\[
-b=I^2,
-\qquad
-q=\log b,
-\qquad
-w=T e^q.
-\]
+```
+b = I^2
+q = log(b)
+w = T * e^q
+```
 
-The butterfly-density factor is
+The butterfly-density factor is:
 
-\[
-G_q[q]
-=
-\left(1-\frac{kq_k}{2}\right)^2
-+\frac{Te^q}{2}q_{kk}
-+\frac{Te^q}{4}q_k^2
--\frac{T^2e^{2q}}{16}q_k^2.
-\]
+```
+G_q[q] = (1 - k*q_k/2)^2
+         + (T*e^q/2) * q_kk
+         + (T*e^q/4) * q_k^2
+         - (T^2*e^(2q)/16) * q_k^2
+```
 
-The Dupire identity becomes
+The Dupire identity becomes:
 
-\[
-a_D
-=
-\frac{e^q(1+Tq_T)}{G_q[q]}.
-\]
+```
+a_D = e^q * (1 + T*q_T) / G_q[q]
+```
 
-Instead of dividing during training, the repository uses the residual
+Instead of dividing during training, the repository uses the residual:
 
-\[
-\boxed{
-R_D(q,a_D)
-=
-a_DG_q[q]-e^q(1+Tq_T)
-}.
-\]
+```
+R_D(q, a_D) = a_D * G_q[q] - e^q * (1 + T*q_T)
+```
 
-The no-static-arbitrage margins monitored in the notebook are
+The no-static-arbitrage margins monitored in the notebook are:
 
-\[
-G_q[q]>0,
-\qquad
-1+Tq_T>0.
-\]
+```
+G_q[q] > 0
+1 + T*q_T > 0
+```
 
 ### 4.4 Projection residual
 
-The joint operator is constrained by
+The joint operator is constrained by:
 
-\[
-\boxed{
-R_{\mathrm{proj}}
-=\ell^2m-a_D
-}.
-\]
+```
+R_proj = ell^2 * m - a_D
+```
 
 A small endogenous projection residual is not sufficient for validation,
 because all three predicted fields can drift together. The notebook therefore
-also reports the independent flux score
+also reports the independent flux score:
 
-\[
-\operatorname{Flux}(\widehat\ell)
-=
-\frac{
-\left\|\widehat\ell^2m^\star-a_D^\star\right\|_2
-}{
-\left\|a_D^\star\right\|_2
-}.
-\]
+```
+Flux(ell_hat) = || ell_hat^2 * m_star - a_D_star ||  /  || a_D_star ||
+```
 
 ---
 
@@ -378,23 +339,21 @@ python scripts/run_demo.py
 
 The first implementation deliberately uses a deterministic variance backbone:
 
-\[
-V_t=v_0.
-\]
+```
+V_t = v_0
+```
 
-Therefore,
+Therefore:
 
-\[
-m(t,x)=v_0
-\]
+```
+m(t, x) = v_0
+```
 
 and the exact leverage is known:
 
-\[
-\boxed{
-\ell(t,x)=\sqrt{\frac{a_D(t,x)}{v_0}}
-}.
-\]
+```
+ell(t, x) = sqrt(a_D(t, x) / v_0)
+```
 
 This removes Monte Carlo noise and allows every stage of the pipeline to be
 verified independently before introducing a Heston or rough-volatility
@@ -408,7 +367,7 @@ Each market state varies:
 - term slope;
 - skew;
 - curvature;
-- deterministic backbone variance \(v_0\).
+- deterministic backbone variance `v_0`.
 
 States are accepted only when the full research grid satisfies positive
 butterfly and calendar margins and finite positive local variance.
@@ -416,7 +375,7 @@ butterfly and calendar margins and finite positive local variance.
 ### Split discipline
 
 Training and test splits are performed by **market state**, not by individual
-\((T,k)\) nodes. Splitting nodes from the same surface across train and test
+`(T, k)` nodes. Splitting nodes from the same surface across train and test
 would create severe information leakage.
 
 ---
@@ -425,46 +384,29 @@ would create severe information leakage.
 
 The quote book is encoded as an unordered set:
 
-\[
-z_i=(T_i,k_i,c_i^{\mathrm{bid}},c_i^{\mathrm{ask}},\omega_i).
-\]
+```
+z_i = (T_i, k_i, c_i_bid, c_i_ask, omega_i)
+```
 
 A Deep Sets representation is used:
 
-\[
-s_Q
-=
-\sum_i\alpha_i\phi_Q(z_i),
-\qquad
-\alpha_i
-=
-\frac{\omega_i}{\sum_j\omega_j}.
-\]
+```
+s_Q = sum_i( alpha_i * phi_Q(z_i) )
+alpha_i = omega_i / sum_j(omega_j)
+```
 
-The quote representation is combined with the backbone descriptor \(\theta\).
-Four branch-trunk heads return
+The quote representation is combined with the backbone descriptor `theta`.
+Four branch-trunk heads return:
 
-\[
-q,
-\qquad
-a_D,
-\qquad
-m,
-\qquad
-\ell^2.
-\]
+```
+q, a_D, m, ell^2
+```
 
-The compact training objective is
+The compact training objective is:
 
-\[
-\mathcal L
-=
-\mathcal L_{\mathrm{sup}}
-+\lambda_Q\mathcal L_{\mathrm{quote}}
-+\lambda_A\mathcal L_{\mathrm{arb}}
-+\lambda_D\mathcal L_{\mathrm{Dupire}}
-+\lambda_P\mathcal L_{\mathrm{proj}}.
-\]
+```
+L = L_sup + lambda_Q*L_quote + lambda_A*L_arb + lambda_D*L_Dupire + lambda_P*L_proj
+```
 
 The notebook keeps supervised labels because its purpose is to validate the
 joint architecture on a small controlled dataset. A larger research version
@@ -540,31 +482,22 @@ Completed in version 0.1.0:
 
 Add:
 
-\[
-dV_t
-=
-\kappa(\bar v-V_t)dt
-+\xi\sqrt{V_t}\,dB_t,
-\qquad
-d\langle W,B\rangle_t=\rho\,dt.
-\]
+```
+dV_t = kappa*(v_bar - V_t)*dt + xi*sqrt(V_t)*dB_t
+d<W,B>_t = rho * dt
+```
 
-Estimate
+Estimate:
 
-\[
-\widehat m(t,x)
-=
-\frac{\sum_i V_t^{(i)}K_h(X_t^{(i)}-x)}
-{\sum_i K_h(X_t^{(i)}-x)}
-\]
+```
+m_hat(t, x) = sum_i( V_t_i * K_h(X_t_i - x) )  /  sum_i( K_h(X_t_i - x) )
+```
 
-and iterate
+and iterate:
 
-\[
-\widehat\ell^2(t,x)
-=
-\frac{a_D(t,x)}{\widehat m(t,x)}.
-\]
+```
+ell_hat^2(t, x) = a_D(t, x) / m_hat(t, x)
+```
 
 ### Phase 3 — historical rolling books
 
@@ -589,17 +522,12 @@ Compare the learned dynamics on:
 
 ### Phase 5 — selective risk and production governance
 
-Estimate the error-coverage curve
+Estimate the error-coverage curve:
 
-\[
-R(\tau)
-=
-\mathbb E[E\mid C\in A_\tau],
-\qquad
-\mathcal C(\tau)
-=
-\Pr(C\in A_\tau),
-\]
+```
+R(tau) = E[E | C in A_tau]
+C(tau) = P(C in A_tau)
+```
 
 then freeze thresholds before the final test period.
 
@@ -695,15 +623,13 @@ material.
 
 ## 17. Contact
 
-**Alpha Kabinet TOURE**  
-Founder & Researcher  
-**Alpha Stochastic Research**  
-Website: https://www.asr-lab.online  
+**Alpha Kabinet TOURE**
+Founder & Researcher
+**Alpha Stochastic Research**
+Website: https://www.asr-lab.online
 Email: research@asr-lab.online
 
 ---
 
-<p align="center">
-  <strong>Alpha Stochastic Research</strong><br>
-  Building auditable and reproducible quantitative-finance research.
-</p>
+**Alpha Stochastic Research**
+Building auditable and reproducible quantitative-finance research.
