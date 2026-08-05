@@ -1,0 +1,7 @@
+,value
+IV RMSE (bps),210.1051017827588
+local-variance RMSE,0.011682024898169805
+conditional-moment RMSE,0.01438929759128452
+leverage RMSE,0.1798155330562157
+endogenous projection residual,0.09151854366064072
+mean independent flux,0.3208019198683004

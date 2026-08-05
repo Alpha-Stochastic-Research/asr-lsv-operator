@@ -1,0 +1,29 @@
+{
+  "project": "ASR LSVGuard",
+  "author": "Alpha Kabinet TOURE",
+  "organization": "Alpha Stochastic Research",
+  "seed": 20260805,
+  "training_states": 40,
+  "test_states": 8,
+  "epochs": 120,
+  "training_seconds": 12.732136360000027,
+  "metrics": {
+    "IV RMSE (bps)": 210.1051017827588,
+    "local-variance RMSE": 0.011682024898169805,
+    "conditional-moment RMSE": 0.01438929759128452,
+    "leverage RMSE": 0.1798155330562157,
+    "endogenous projection residual": 0.09151854366064072,
+    "mean independent flux": 0.3208019198683004
+  },
+  "selected_diagnostics": {
+    "minimum butterfly margin": 0.8555300831794739,
+    "minimum calendar margin": 0.9588410258293152,
+    "normalized Dupire residual": 0.14587092399597168,
+    "normalized projection residual": 0.08579736948013306,
+    "independent flux": 0.216100131041742
+  },
+  "selected_ood_distance": 2.955698109456063,
+  "selected_decision": "POLISH",
+  "stress_ood_distance": 9.331546763012657,
+  "stress_decision": "REJECT"
+}

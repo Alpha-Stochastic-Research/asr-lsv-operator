@@ -1,0 +1,12 @@
+ASR LSVGuard
+Copyright 2026 Alpha Stochastic Research and Alpha Kabinet TOURE.
+
+This independent educational research implementation is inspired by:
+
+Xiaozhen Wang, Anaïs Després, Martin Dureau, and Francois Buet-Golfouse,
+"Amortizing the Calibration Triple: A Projection-Consistent Neural Operator
+for Local-Stochastic Volatility," arXiv:2608.01217v1, 2026.
+
+The repository is not an official implementation by the paper's authors and
+does not claim to reproduce their unpublished source code, proprietary data,
+or production infrastructure.

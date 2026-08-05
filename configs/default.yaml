@@ -1,0 +1,25 @@
+project:
+  name: ASR LSVGuard
+  seed: 20260805
+
+data:
+  states: 48
+  train_states: 40
+  maturities: 20
+  strikes: 31
+
+training:
+  epochs: 60
+  batch_size: 8
+  learning_rate: 0.002
+  latent_dim: 48
+  basis_dim: 32
+
+diagnostics:
+  min_butterfly_margin: 0.05
+  min_calendar_margin: 0.05
+  max_quote_rmse: 0.005
+  max_dupire_residual: 0.05
+  max_projection_residual_accept: 0.05
+  max_projection_residual_polish: 0.15
+  max_ood_distance: 6.0

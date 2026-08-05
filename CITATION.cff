@@ -1,0 +1,37 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite the software and the original paper."
+title: "ASR LSVGuard: A Projection-Consistent Neural Operator Research Prototype"
+type: software
+version: 0.1.0
+date-released: 2026-08-05
+authors:
+  - family-names: "TOURE"
+    given-names: "Alpha Kabinet"
+    affiliation: "Alpha Stochastic Research"
+    email: "research@asr-lab.online"
+repository-code: "https://github.com/Alpha-Stochastic-Research/asr-lsv-operator"
+url: "https://www.asr-lab.online"
+license: MIT
+preferred-citation:
+  type: software
+  title: "ASR LSVGuard: A Projection-Consistent Neural Operator Research Prototype"
+  version: 0.1.0
+  year: 2026
+  authors:
+    - family-names: "TOURE"
+      given-names: "Alpha Kabinet"
+      affiliation: "Alpha Stochastic Research"
+references:
+  - type: article
+    title: "Amortizing the Calibration Triple: A Projection-Consistent Neural Operator for Local-Stochastic Volatility"
+    authors:
+      - family-names: "Wang"
+        given-names: "Xiaozhen"
+      - family-names: "Després"
+        given-names: "Anaïs"
+      - family-names: "Dureau"
+        given-names: "Martin"
+      - family-names: "Buet-Golfouse"
+        given-names: "Francois"
+    year: 2026
+    url: "https://arxiv.org/abs/2608.01217"
